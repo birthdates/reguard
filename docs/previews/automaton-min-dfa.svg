@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" width="420" height="210" style="background:#0e1420;border-radius:8px;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrow-start" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+  </defs>
+  <text x="16" y="22" fill="#94a3b8" font-family="monospace" font-size="11">Minimized DFA (Hopcroft) — /^[a-z0-9]+(?:-[a-z0-9]+)*$/</text>
+  <path d="M 90.0 105.0 Q 124.0 123.0 158.0 105.0" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow)" />
+  <rect x="91.2" y="107.0" width="65.6" height="14" rx="4" fill="#0b0f17" fill-opacity="0.9" />
+  <text x="124.0" y="117.0" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="11">[0-9a-z]</text>
+  <path d="M 162.0 105.0 Q 128.0 69.0 94.0 105.0" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow)" />
+  <rect x="120.4" y="53.0" width="15.2" height="14" rx="4" fill="#0b0f17" fill-opacity="0.9" />
+  <text x="128.0" y="63.0" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="11">-</text>
+  <path d="M 174 87 C 156 47, 208 47, 190 87" fill="none" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow)" />
+  <text x="182" y="55" text-anchor="middle" fill="#e6ecf5" font-family="monospace" font-size="11">[0-9a-z]</text>
+  <line x1="22" y1="105" x2="46" y2="105" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow-start)" />
+  <g class="node">
+  <circle cx="70" cy="105" r="20" fill="#121826" stroke="#38bdf8" stroke-width="2" />
+  <text x="70" y="109" text-anchor="middle" fill="#f1f5f9" font-family="monospace" font-size="11" font-weight="600">M0</text>
+  </g>
+  <g class="node">
+  <circle cx="182" cy="105" r="20" fill="#0c2419" stroke="#22c55e" stroke-width="2" />
+  <circle cx="182" cy="105" r="15.5" fill="none" stroke="#22c55e" stroke-width="1.4" />
+  <text x="182" y="109" text-anchor="middle" fill="#f1f5f9" font-family="monospace" font-size="11" font-weight="600">M1</text>
+  </g>
+</svg>

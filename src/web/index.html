@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>reguard — ReDoS Analyzer & Automata Workbench</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#g)" />
+          <circle cx="9.5" cy="14" r="3" stroke="#fff" stroke-width="1.8" />
+          <circle cx="18.5" cy="14" r="3" stroke="#fff" stroke-width="1.8" />
+          <path d="M12.5 14h3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="28" y2="28">
+              <stop stop-color="#38bdf8" />
+              <stop offset="1" stop-color="#6366f1" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">reguard</span>
+        <span class="brand-tag">ReDoS &amp; Automata Workbench</span>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="status-pill" class="pill pill-safe">READY</span>
+      <a class="link-btn" href="https://github.com/birthdates/reguard" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="control-card">
+      <div class="input-row">
+        <div class="regex-box">
+          <span class="slash">/</span>
+          <input id="pattern-input" type="text" value="(a+)+$" spellcheck="false" autocomplete="off" aria-label="Regular expression pattern" />
+          <span class="slash">/</span>
+          <input id="flags-input" type="text" value="" maxlength="6" placeholder="flags" spellcheck="false" aria-label="Regex flags" />
+        </div>
+        <button id="analyze-btn" class="btn btn-primary" type="button">Analyze</button>
+      </div>
+
+      <div class="input-row secondary-row">
+        <label class="field-label" for="test-input">Test input</label>
+        <input id="test-input" class="text-input" type="text" value="aaaaaaaaaaaa!" spellcheck="false" autocomplete="off" />
+        <div class="presets" id="preset-bar" aria-label="Preset regex examples"></div>
+      </div>
+
+      <div id="syntax-error" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <section class="stats-strip" id="stats-strip">
+      <div class="stat-card">
+        <span class="stat-label">Complexity</span>
+        <span class="stat-value" id="stat-complexity">O(2^n)</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Risk Score</span>
+        <span class="stat-value" id="stat-score">95 / 100</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Thompson NFA</span>
+        <span class="stat-value" id="stat-nfa">–</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Subset DFA</span>
+        <span class="stat-value" id="stat-dfa">–</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Minimized DFA</span>
+        <span class="stat-value" id="stat-min">–</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Bytecode Ops</span>
+        <span class="stat-value" id="stat-ops">–</span>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Workbench Views">
+      <button class="tab active" data-tab="analyzer" role="tab" aria-selected="true">Analyzer</button>
+      <button class="tab" data-tab="debugger" role="tab" aria-selected="false">VM Debugger</button>
+      <button class="tab" data-tab="automaton" role="tab" aria-selected="false">Automaton Graph</button>
+      <button class="tab" data-tab="bytecode" role="tab" aria-selected="false">AST &amp; Bytecode</button>
+      <button class="tab" data-tab="diff" role="tab" aria-selected="false">Equivalence Diff</button>
+      <button class="tab" data-tab="scanner" role="tab" aria-selected="false">Source Scanner</button>
+    </nav>
+
+    <!-- 1. ANALYZER -->
+    <section id="panel-analyzer" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Pattern Span Inspector</h2>
+            <span id="analyzer-badge" class="pill pill-safe">SAFE</span>
+          </div>
+          <div id="pattern-highlight" class="pattern-highlight"></div>
+          <div id="findings-list" class="findings-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Witness &amp; Mitigation</h2>
+          </div>
+          <div id="witness-box" class="witness-box"></div>
+          <div id="suggestions-box" class="suggestions-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VM DEBUGGER -->
+    <section id="panel-debugger" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Backtracking VM vs. Thompson / Pike NFA VM</h2>
+          <div class="controls-inline">
+            <button id="dbg-step-back" class="btn btn-sm" type="button">← Step</button>
+            <button id="dbg-play" class="btn btn-sm btn-primary" type="button">Play</button>
+            <button id="dbg-step-fwd" class="btn btn-sm" type="button">Step →</button>
+            <input id="dbg-scrubber" type="range" min="0" max="0" value="0" />
+            <span id="dbg-step-label" class="mono muted">0 / 0</span>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Backtrack Heatmap (failures per character)</h3>
+            <div id="heatmap-view" class="heatmap-view"></div>
+            <div id="bt-summary" class="vm-summary"></div>
+          </div>
+          <div class="subcard">
+            <h3>Pike NFA VM (guaranteed linear time)</h3>
+            <div id="pike-view" class="mono small"></div>
+            <div id="pike-summary" class="vm-summary"></div>
+          </div>
+        </div>
+        <div class="subcard" style="margin-top: 14px;">
+          <h3>Scaling Curve: Steps vs. Input Length</h3>
+          <div id="scaling-chart" class="chart-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AUTOMATON GRAPH -->
+    <section id="panel-automaton" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Interactive Automaton Graph</h2>
+          <div class="controls-inline">
+            <button class="btn btn-sm stage-btn active" data-stage="min" type="button">Min DFA</button>
+            <button class="btn btn-sm stage-btn" data-stage="dfa" type="button">DFA</button>
+            <button class="btn btn-sm stage-btn" data-stage="nfa" type="button">NFA</button>
+            <button id="export-svg-btn" class="btn btn-sm" type="button">Export SVG</button>
+            <button id="export-dot-btn" class="btn btn-sm" type="button">Copy DOT</button>
+          </div>
+        </div>
+        <div id="graph-canvas" class="graph-canvas"></div>
+        <div id="transition-table-wrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 4. AST & BYTECODE -->
+    <section id="panel-bytecode" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>Parsed AST</h2></div>
+          <pre id="ast-view" class="code-box"></pre>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>Pike / Thompson VM Bytecode</h2></div>
+          <pre id="bytecode-view" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EQUIVALENCE DIFF -->
+    <section id="panel-diff" class="panel">
+      <div class="card">
+        <div class="card-header"><h2>Formal Regular Language Equivalence</h2></div>
+        <p class="muted" style="margin-top:0">
+          Compares the current pattern against a candidate rewrite using product-automaton BFS over the symmetric difference <code>L(A) Δ L(B)</code>.
+        </p>
+        <div class="input-row">
+          <div class="regex-box" style="flex:1">
+            <span class="slash">/</span>
+            <input id="diff-input" type="text" value="a+$" spellcheck="false" autocomplete="off" aria-label="Candidate pattern" />
+            <span class="slash">/</span>
+          </div>
+          <button id="diff-btn" class="btn btn-primary" type="button">Compare</button>
+        </div>
+        <div id="diff-result" class="diff-result"></div>
+      </div>
+    </section>
+
+    <!-- 6. SOURCE SCANNER -->
+    <section id="panel-scanner" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Multi-Language Regex Source Scanner</h2>
+          <div class="controls-inline">
+            <button id="scan-btn" class="btn btn-sm btn-primary" type="button">Scan Snippet</button>
+            <button id="sarif-btn" class="btn btn-sm" type="button">Download SARIF</button>
+          </div>
+        </div>
+        <textarea id="scan-source" class="code-input" rows="8" spellcheck="false">// Paste JS, TS, Python, or Go code here
+const emailCheck = /^([a-zA-Z0-9._-]+)+@[a-z]+\.[a-z]+$/;
+const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const badAlt = new RegExp("(a|aa)+$");
+const queryVal = /^.*.*=/;</textarea>
+        <div id="scan-results" class="table-wrap" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>reguard v1.0.0 — Licensed under GPL-3.0</span>
+    <span>Zero runtime dependencies • Shared ES module engine</span>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

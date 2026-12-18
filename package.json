@@ -1,0 +1,53 @@
+{
+  "name": "reguard",
+  "version": "1.0.0",
+  "description": "ReDoS static analyzer, Thompson NFA / Hopcroft DFA compiler, formal equivalence prover, source scanner, and interactive visual regex debugger.",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "bin": {
+    "reguard": "./bin/reguard.js"
+  },
+  "exports": {
+    ".": "./src/engine/index.js",
+    "./scanner": "./src/scanner/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node ./bin/reguard.js serve",
+    "test": "node --test test/*.test.js",
+    "test:verbose": "node --test --test-reporter=spec test/*.test.js",
+    "lint": "node ./scripts/check-syntax.js",
+    "previews": "node ./scripts/generate-previews.js",
+    "scan:self": "node ./bin/reguard.js scan src --format text",
+    "verify": "npm run lint && npm test && node ./bin/reguard.js check '(a+)+$'"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "regex",
+    "redos",
+    "security",
+    "static-analysis",
+    "nfa",
+    "dfa",
+    "automata",
+    "hopcroft",
+    "thompson",
+    "pike-vm",
+    "sarif",
+    "backtracking",
+    "debugger",
+    "visualizer"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/birthdates/reguard.git"
+  },
+  "author": "Liam"
+}

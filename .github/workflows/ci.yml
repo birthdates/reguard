@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node-version }} on ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Syntax check all modules
+        run: npm run lint
+
+      - name: Run unit and integration tests
+        run: npm run test:verbose
+
+      - name: Verify CLI commands
+        run: |
+          node ./bin/reguard.js check '(a+)+$' --json > /tmp/check.json
+          node ./bin/reguard.js diff '(a|aa)+' 'a+' --json > /tmp/diff.json
+          node ./bin/reguard.js bench '(a+)+$' --max-len 12
+          node ./bin/reguard.js compile '^[a-z0-9]+(?:-[a-z0-9]+)*$' --format dot > /tmp/dfa.dot
+          node ./bin/reguard.js scan src --format sarif > /tmp/scan.sarif.json
+          test -s /tmp/check.json && test -s /tmp/diff.json && test -s /tmp/dfa.dot && test -s /tmp/scan.sarif.json
+
+      - name: Verify preview generator
+        run: npm run previews
